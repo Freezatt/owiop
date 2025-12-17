@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بريد برو | owiop Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #38bdf8; --secondary: #10b981; --dark: #020617; }
+        body {
+            margin: 0; font-family: 'Tajawal', sans-serif;
+            background: radial-gradient(circle at top, #1e293b 0%, #020617 100%);
+            color: #f1f5f9; display: flex; justify-content: center; align-items: center; min-height: 100vh;
+        }
+        .app-container {
+            width: 95%; max-width: 420px; background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(15px); padding: 20px; border-radius: 25px;
+            border: 1px solid rgba(56, 189, 248, 0.3); box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        h2 { text-align: center; color: var(--primary); margin: 0 0 15px 0; letter-spacing: 1px; }
+        .box { background: #0f172a; border: 1px solid #334155; border-radius: 15px; padding: 15px; margin-bottom: 10px; text-align: center; }
+        .email-text { font-size: 18px; font-weight: bold; color: #fff; word-break: break-all; user-select: all; }
+        select {
+            width: 100%; padding: 12px; border-radius: 12px; background: #1e293b; color: white;
+            border: 1px solid #334155; margin-bottom: 10px; font-family: 'Tajawal'; outline: none;
+        }
+        button {
+            width: 100%; padding: 12px; border-radius: 12px; border: none; font-weight: bold;
+            cursor: pointer; transition: 0.2s; margin-bottom: 8px; font-family: 'Tajawal';
+        }
+        .btn-blue { background: var(--primary); color: #000; }
+        .btn-green { background: var(--secondary); color: #fff; }
+        .btn-outline { background: transparent; border: 1px solid #334155; color: #fff; }
+        .btn-blue:active, .btn-green:active { transform: scale(0.98); }
+        
+        .inbox { min-height: 80px; max-height: 150px; overflow-y: auto; font-size: 13px; }
+        .msg-card { 
+            background: #1e293b; padding: 12px; border-radius: 10px; margin-bottom: 8px; 
+            border-right: 4px solid var(--primary); text-align: right; animation: fadeIn 0.4s;
+        }
+        @keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+        
+        .otp-box { border: 2px dashed var(--secondary); background: rgba(16, 185, 129, 0.05); padding: 15px; border-radius: 15px; text-align: center; margin-top: 10px; }
+        .otp-display { font-size: 42px; color: var(--secondary); font-weight: 800; display: block; margin: 5px 0; letter-spacing: 3px; }
+        #status { font-size: 11px; text-align: center; color: var(--primary); height: 15px; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h2>📧 بريد PRO المؤقت</h2>
+    <div id="status">جاهز للاستقبال...</div>
+
+    <select id="domain_select" onchange="newMail()">
+        <option value="1secmail.com">1secmail.com</option>
+        <option value="1secmail.org">1secmail.org</option>
+        <option value="1secmail.net">1secmail.net</option>
+        <option value="kzccv.com">kzccv.com</option>
+        <option value="qiott.com">qiott.com</option>
+        <option value="wuuvo.com">wuuvo.com</option>
+    </select>
+
+    <div class="box">
+        <div class="email-text" id="email_val">...</div>
+    </div>
+
+    <div style="display: flex; gap: 5px;">
+        <button class="btn-blue" onclick="newMail()">🔄 جديد</button>
+        <button class="btn-outline" onclick="copy('email_val')">📋 نسخ</button>
+    </div>
+    
+    <button class="btn-green" onclick="checkInbox()">📥 تحديث الوارد الآن</button>
+
+    <div class="box inbox" id="inbox">
+        <div style="opacity:0.4; margin-top:20px;">لا توجد رسائل حالياً</div>
+    </div>
+
+    <div class="otp-box">
+        <span style="font-size: 12px;">الرمز المكتشف تلقائياً:</span>
+        <span class="otp-display" id="otp_val">----</span>
+        <button class="btn-green" onclick="copy('otp_val')" style="width: auto; padding: 5px 20px; font-size: 11px; margin:0;">نسخ الرمز</button>
+    </div>
+
+    <div style="text-align:center; font-size:10px; opacity:0.3; margin-top:15px;">DEVELOPED BY OWIOP &bull; STABLE VERSION</div>
+</div>
+
+<script>
+let login = "";
+let lastId = 0;
+// استخدام بروكسي بديل واحترافي
+const proxy = "https://api.allorigins.win/get?url=";
+
+function newMail() {
+    login = Math.random().toString(36).substring(2, 12);
+    updateDisplay();
+    document.getElementById("inbox").innerHTML = '<div style="opacity:0.4; margin-top:20px;">بانتظار وصول الرسائل...</div>';
+    document.getElementById("otp_val").innerText = "----";
+    lastId = 0;
+    document.getElementById("status").innerText = "تم إنشاء بريد جديد";
+}
+
+function updateDisplay() {
+    let d = document.getElementById("domain_select").value;
+    document.getElementById("email_val").innerText = login + "@" + d;
+}
+
+async function checkInbox() {
+    if (!login) return;
+    let d = document.getElementById("domain_select").value;
+    document.getElementById("status").innerText = "جاري الفحص...";
+
+    try {
+        const url = `https://www.1secmail.com/api/v1/?action=getMessages&login=${login}&domain=${d}`;
+        const res = await fetch(proxy + encodeURIComponent(url));
+        const json = await res.json();
+        const messages = JSON.parse(json.contents);
+
+        if (messages.length > 0) {
+            let m = messages[0];
+            if (m.id !== lastId) {
+                lastId = m.id;
+                await fetchFullMessage(m.id, d);
+            } else {
+                document.getElementById("status").innerText = "لا توجد رسائل جديدة";
+            }
+        } else {
+            document.getElementById("status").innerText = "الصندوق فارغ";
+        }
+    } catch (e) {
+        document.getElementById("status").innerText = "خطأ في الاتصال، حاول مجدداً";
+    }
+}
+
+async function fetchFullMessage(id, d) {
+    try {
+        const url = `https://www.1secmail.com/api/v1/?action=readMessage&login=${login}&domain=${d}&id=${id}`;
+        const res = await fetch(proxy + encodeURIComponent(url));
+        const json = await res.json();
+        const msg = JSON.parse(json.contents);
+
+        document.getElementById("inbox").innerHTML = `
+            <div class="msg-card">
+                <strong>من: ${msg.from}</strong><br>
+                <span>الموضوع: ${msg.subject}</span>
+            </div>
+        `;
+
+        const body = msg.textBody || msg.body;
+        // بحث متقدم عن الأرقام (الرموز)
+        const codes = body.match(/\b\d{4,8}\b/g);
+        if (codes) {
+            document.getElementById("otp_val").innerText = codes[0];
+            document.getElementById("status").innerText = "✅ وصل الرمز!";
+        }
+    } catch (e) {
+        document.getElementById("status").innerText = "خطأ في جلب محتوى الرسالة";
+    }
+}
+
+function copy(id) {
+    const val = document.getElementById(id).innerText;
+    if (val.includes("-")) return;
+    navigator.clipboard.writeText(val);
+    alert("تم النسخ!");
+}
+
+newMail();
+// تحديث تلقائي كل 7 ثوانٍ لضمان الاستقرار
+setInterval(checkInbox, 7000);
+</script>
+</body>
+</html>
